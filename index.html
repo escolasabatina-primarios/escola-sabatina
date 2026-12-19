@@ -116,13 +116,11 @@ pre{white-space:pre-wrap;background:var(--soft);padding:10px;border-radius:10px;
   </section>
 
   <section id="v-dados" class="view">
-    <h2>Importar respostas do Forms</h2>
-    <div class="note"><b>Atenção:</b> o arquivo é importado para a turma que está selecionada no topo (<span id="imp-turma"></span>). Importe a planilha de cada turma com a turma correspondente selecionada.</div>
-    <p class="note">No Microsoft Forms: Respostas → Abrir no Excel. Envie o arquivo .xlsx aqui. Quem já tem registro na mesma data é atualizado(a), sem duplicar, e nomes novos são cadastrados.</p>
-    <div class="bar"><input type="file" id="arq" accept=".xlsx,.xls,.csv"></div>
-    <div id="imp-res" class="note"></div>
-    <h2>Regras de pontuação</h2>
+    <h2>Pontuação</h2>
+    <p class="note">Quantos pontos vale cada item da chamada. Ao salvar, <b>todos os registros</b> (também os antigos) passam a usar a nova pontuação.</p>
     <div class="card" id="regras"></div>
+    <div class="bar"><button class="btn" id="pts-salvar">Salvar pontuação</button><button class="btn ghost" id="pts-padrao">Voltar ao padrão</button></div>
+    <div class="note" id="pts-res"></div>
     <h2>Exportar</h2>
     <div class="bar"><button class="btn ghost" id="copia">Copiar tudo (CSV)</button></div>
     <div class="note" id="copia-res"></div>
@@ -138,12 +136,12 @@ pre{white-space:pre-wrap;background:var(--soft);padding:10px;border-radius:10px;
   <button data-v="dados"><b>📥</b>Dados</button>
 </nav>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-const PESO={v:1,b:2,l:1,c:1};
+const PADRAO={v:1,b:2,l:1,c:1};
+let PESO={...PADRAO};
 const ITENS=[['v','Verso'],['b','Bíblia'],['l','Lição'],['c','Desafio']];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -286,32 +284,23 @@ $('lote-ok').onclick=async()=>{
 };
 
 /* ---------- importação / exportação ---------- */
-$('regras').innerHTML=ITENS.map(([k,n])=>`<div class="row"><span>${n}</span><b>${PESO[k]} ponto${PESO[k]>1?'s':''}</b></div>`).join('')+'<div class="note" style="margin-top:8px">Estar presente já registra a aluna; sem nenhum item marcado vale 0 ponto.</div>';
-const serialParaISO=n=>new Date(Date.UTC(1899,11,30)+Math.floor(n)*864e5).toISOString().slice(0,10);
-$('arq').onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;if(!turma){toast('Escolha primeiro a turma no topo');e.target.value='';return}const out=$('imp-res');out.textContent='Lendo arquivo…';
-  try{
-    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
-    let linhas=null,CN='NOME DA ALUNA';
-    for(const nm of wb.SheetNames){const j=XLSX.utils.sheet_to_json(wb.Sheets[nm],{defval:null});if(j.length){const k=['NOME DA ALUNA','NOME DO ALUNO'].find(c=>c in j[0]);if(k){linhas=j;CN=k;break}}}
-    if(!linhas){out.textContent='Não encontrei a coluna "NOME DA ALUNA" ou "NOME DO ALUNO" no arquivo.';return}
-    const sim=v=>String(v||'').trim().toUpperCase()==='SIM';
-    const mapa={},novas={};
-    for(const r of linhas){
-      const nome=nomeBonito(String(r[CN]||''));if(!nome)continue;
-      let h=r['Hora de conclusão'];let d=typeof h==='number'?serialParaISO(h):(h instanceof Date?h.toISOString().slice(0,10):null);
-      if(!d&&typeof h==='string'){const m=h.match(/(\d{2})\/(\d{2})\/(\d{4})/);if(m)d=`${m[3]}-${m[2]}-${m[1]}`;else if(/^\d{4}-\d{2}-\d{2}/.test(h))d=h.slice(0,10)}
-      if(!d)continue;
-      const aid=turma.toLowerCase()+'-'+slug(nome);
-      mapa[idPres(d,aid)]={aluna:aid,nome,turma,data:d,v:sim(r['VERSO']),b:sim(r['BÍBLIA']),l:sim(r['LIÇÃO']),c:sim(r['DESAFIO'])};
-      if(!alunas[aid])novas[aid]={nome,ativa:true,turma};
-    }
-    const ops=[...Object.entries(novas).map(([id,d])=>({k:'a',id,d})),...Object.entries(mapa).map(([id,d])=>({k:'p',id,d}))];
-    for(let i=0;i<ops.length;i+=120){await enviar(ops.slice(i,i+120));out.textContent=`Importando… ${Math.min(i+120,ops.length)}/${ops.length}`}
-    out.textContent=`Pronto: ${Object.keys(mapa).length} registros (duplicados na mesma data foram unidos) e ${Object.keys(novas).length} nome(s) novo(s).`;
-  }catch(err){out.textContent='Erro ao importar: '+(err&&err.message||err)}
-  e.target.value='';
+function renderRegras(){
+  if(document.activeElement&&document.activeElement.matches&&document.activeElement.matches('#regras input'))return;
+  $('regras').innerHTML=ITENS.map(([k,n])=>`<div class="row"><span>${n}</span><input type="number" min="0" max="99" step="1" inputmode="numeric" data-k="${k}" value="${PESO[k]}" style="width:78px;text-align:center;font-size:18px;padding:6px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"><b style="width:44px">ponto${PESO[k]===1?'':'s'}</b></div>`).join('');
+}
+async function salvaPeso(novo,msg){
+  try{await fs.doc('config/pontuacao').set(novo);$('pts-res').textContent=msg}
+  catch(e){falha(e)}
+}
+$('pts-salvar').onclick=()=>{
+  const novo={};let ok=true;
+  document.querySelectorAll('#regras input').forEach(i=>{const v=parseInt(i.value,10);if(isNaN(v)||v<0||v>99)ok=false;novo[i.dataset.k]=v});
+  if(!ok){$('pts-res').textContent='Use números inteiros de 0 a 99.';return}
+  salvaPeso(novo,'Pontuação salva. O ranking já usa os novos valores.');
 };
+$('pts-padrao').onclick=()=>{salvaPeso({...PADRAO},'Pontuação padrão restaurada (Verso 1, Bíblia 2, Lição 1, Desafio 1).');};
+renderRegras();
+
 $('copia').onclick=async()=>{
   const l=['Data;Turma;Aluno(a);Verso;Bíblia;Lição;Desafio;Pontos',...Object.values(pres).sort((a,b)=>a.data.localeCompare(b.data)||a.nome.localeCompare(b.nome,'pt-BR')).map(p=>[p.data,NT[p.turma]||'',p.nome,...ITENS.map(([k])=>p[k]?'SIM':'NÃO'),pontos(p)].join(';'))].join('\n');
   try{await navigator.clipboard.writeText(l);$('copia-res').textContent='Copiado! Cole no Excel ou Bloco de Notas.'}
@@ -321,7 +310,7 @@ $('copia').onclick=async()=>{
 /* ---------- turma ---------- */
 function marcaTurma(){
   document.querySelectorAll('.turmas button').forEach(b=>b.classList.toggle('on',b.dataset.t===turma));
-  $('imp-turma').textContent=NT[turma]||'nenhuma';$('lote-turma').textContent=NT[turma]||'nenhuma';
+  $('lote-turma').textContent=NT[turma]||'nenhuma';
 }
 document.querySelectorAll('.turmas button').forEach(b=>b.onclick=()=>{turma=b.dataset.t;try{localStorage.setItem('es_turma',turma)}catch(e){};marcaTurma();$('per').value='tudo';if(db)renderTudo()});
 marcaTurma();
@@ -337,6 +326,7 @@ let assinou=false;
 function assina(){
   if(assinou)return;assinou=true;db=true;
   fs.collection('alunas').onSnapshot(q=>{const a={};q.forEach(d=>{const x=d.data();a[d.id]={nome:x.nome,ativa:x.ativa!==false,turma:x.turma||'F'}});alunas=a;carregou.a=true;renderTudo()},e=>falha(e));
+  fs.doc('config/pontuacao').onSnapshot(d=>{PESO={...PADRAO,...(d.exists?d.data():{})};renderRegras();renderTudo()},e=>falha(e));
   fs.collection('presencas').onSnapshot(q=>{const p={};q.forEach(d=>p[d.id]=d.data());pres=p;carregou.p=true;renderTudo()},e=>falha(e));
 }
 $('dt').value=data;
