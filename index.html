@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Escola Sabatina · Primários</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{--bg:#f6f2fa;--card:#fff;--ink:#241a33;--mute:#6f6585;--pri:#6b3fa0;--pri2:#8a5cc4;--soft:#ece3f7;--ok:#1f8a5b;--okbg:#dff3ea;--line:#e3daf0;--gold:#e0a82e;--warn:#c0392b}
+@media(prefers-color-scheme:dark){:root{--bg:#171021;--card:#221833;--ink:#f1ebf9;--mute:#a99bc2;--pri:#b48be8;--pri2:#9a6fd6;--soft:#33244a;--ok:#4cc790;--okbg:#17382b;--line:#3a2a55;--gold:#f0c15a;--warn:#ff7b6b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 0 90px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 16px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:19px;letter-spacing:.2px}
+.turmas{display:flex;gap:8px;margin-top:10px}
+.turmas button{flex:1;border:2px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:12px;padding:8px;font-weight:600;cursor:pointer}
+.turmas button.on{background:#fff;color:var(--pri)}
+header p{margin:2px 0 0;font-size:13px;opacity:.85}
+main{max-width:760px;margin:0 auto;padding:14px 12px}
+.view{display:none}.view.on{display:block}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+input,select,button{font:inherit;color:inherit}
+input[type=date],input[type=text],select{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+input[type=text]{flex:1}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--soft);color:var(--pri)}
+.btn.sm{padding:6px 10px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--card);border-radius:14px;padding:10px;text-align:center;border:1px solid var(--line)}
+.stat b{display:block;font-size:22px;color:var(--pri)}
+.stat span{font-size:12px;color:var(--mute)}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}
+.card.in{border-color:var(--ok)}
+.top{display:flex;align-items:center;gap:10px}
+.who{flex:1;text-align:left;background:none;border:0;padding:6px 0;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:10px;min-width:0}
+.who i{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:15px;flex:none}
+.in .who i{background:var(--ok);border-color:var(--ok);color:#fff}
+.who span{overflow:hidden;text-overflow:ellipsis}
+.pts{background:var(--soft);color:var(--pri);font-weight:700;border-radius:999px;padding:3px 10px;font-size:14px;white-space:nowrap}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 2px;font-size:13px;cursor:pointer;text-align:center;line-height:1.2}
+.chip small{display:block;color:var(--mute);font-size:11px}
+.chip.on{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:700}
+.chip.on small{color:var(--ok)}
+.rk{display:flex;align-items:center;gap:10px}
+.pos{width:30px;text-align:center;font-weight:800;color:var(--mute)}
+.pos.m1{color:var(--gold)}.pos.m2{color:#9aa4b2}.pos.m3{color:#c98550}
+.rk .nm{flex:1;min-width:0}
+.rk .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk .nm small{color:var(--mute)}
+.meter{height:6px;background:var(--soft);border-radius:9px;margin-top:5px;overflow:hidden}
+.meter u{display:block;height:100%;background:linear-gradient(90deg,var(--pri2),var(--gold));border-radius:9px}
+.tot{font-size:22px;font-weight:800;color:var(--pri)}
+.wrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;font-size:13px;width:100%}
+th,td{padding:6px 8px;text-align:center;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{background:var(--soft);color:var(--pri);position:sticky;top:0}
+td:first-child,th:first-child{position:sticky;left:0;text-align:left;background:var(--card);max-width:140px;overflow:hidden;text-overflow:ellipsis;z-index:1}
+th:first-child{background:var(--soft)}
+td.z{color:var(--mute)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:6}
+nav button{flex:1;background:none;border:0;padding:6px 0;color:var(--mute);font-size:12px;cursor:pointer;border-radius:12px}
+nav button b{display:block;font-size:20px;font-weight:400}
+nav button.on{color:var(--pri);font-weight:700;background:var(--soft)}
+.empty{text-align:center;color:var(--mute);padding:26px 10px}
+.toast{position:fixed;left:12px;right:12px;bottom:84px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:none;z-index:9;justify-content:space-between;align-items:center;max-width:520px;margin:auto}
+.toast.on{display:flex}
+.toast button{background:none;border:0;color:var(--gold);font-weight:700;cursor:pointer}
+h2{font-size:16px;margin:18px 0 8px;color:var(--pri)}
+.note{font-size:13px;color:var(--mute);margin:4px 0 10px}
+.row{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.row.off span{color:var(--mute);text-decoration:line-through}
+details{margin-top:14px}summary{cursor:pointer;color:var(--pri);font-weight:600;margin-bottom:8px}
+pre{white-space:pre-wrap;background:var(--soft);padding:10px;border-radius:10px;font-size:12px}
+.login{position:fixed;inset:0;background:var(--bg);z-index:20;display:none;align-items:center;justify-content:center;padding:20px}
+.login.on{display:flex}
+.login .card{max-width:340px;width:100%;text-align:center;padding:22px}
+.login input{width:100%;text-align:center;margin:12px 0;font-size:20px;letter-spacing:4px}
+.login p{color:var(--mute);font-size:14px;margin:4px 0}
+.login .err{color:var(--warn);min-height:20px}
+.sync{font-size:12px;opacity:.85}
+</style>
+
+<div class="login" id="login"><div class="card"><div style="font-size:40px">👧</div><h2 style="margin:6px 0">Escola Sabatina · Meninas</h2><p>Digite a senha da equipe</p><input type="password" id="pin" autocomplete="current-password" inputmode="text"><div class="err" id="pin-err"></div><button class="btn" id="pin-ok" style="width:100%">Entrar</button></div></div>
+
+<header><h1>Escola Sabatina · Primários</h1><p id="sub">Chamada e pontuação</p><div class="turmas"><button data-t="F">Meninas 👧</button><button data-t="M">Meninos 👦</button></div></header>
+<main>
+  <section id="v-chamada" class="view on">
+    <div class="bar"><input type="date" id="dt"><button class="btn ghost sm" id="hoje">Hoje</button><input type="text" id="busca" placeholder="Buscar nome…"></div>
+    <div class="stats"><div class="stat"><b id="s-pres">0</b><span>presentes</span></div><div class="stat"><b id="s-pts">0</b><span>pontos no dia</span></div><div class="stat"><b id="s-all">0</b><span>na turma</span></div></div>
+    <div id="lista"></div>
+  </section>
+
+  <section id="v-ranking" class="view">
+    <div class="bar"><select id="per"></select></div>
+    <div id="rank"></div>
+    <h2>Pontos por data</h2>
+    <div class="wrap" id="matriz"></div>
+  </section>
+
+  <section id="v-alunas" class="view">
+    <div class="bar"><input type="text" id="novo" placeholder="Nome do novo aluno(a)"><button class="btn" id="add">Adicionar</button></div>
+    <p class="note">Quem sai da turma pode ser desativada: o histórico e os pontos continuam guardados.</p>
+    <div id="gerir"></div>
+  </section>
+
+  <section id="v-dados" class="view">
+    <h2>Importar respostas do Forms</h2>
+    <div class="note"><b>Atenção:</b> o arquivo é importado para a turma que está selecionada no topo (<span id="imp-turma"></span>). Importe a planilha das meninas com <b>Meninas</b> selecionado e a dos meninos com <b>Meninos</b>.</div>
+    <p class="note">No Microsoft Forms: Respostas → Abrir no Excel. Envie o arquivo .xlsx aqui. Quem já tem registro na mesma data é atualizada (sem duplicar) e alunas novas são cadastradas.</p>
+    <div class="bar"><input type="file" id="arq" accept=".xlsx,.xls,.csv"></div>
+    <div id="imp-res" class="note"></div>
+    <h2>Regras de pontuação</h2>
+    <div class="card" id="regras"></div>
+    <h2>Exportar</h2>
+    <div class="bar"><button class="btn ghost" id="copia">Copiar tudo (CSV)</button></div>
+    <div class="note" id="copia-res"></div>
+    <h2>Conta</h2>
+    <div class="bar"><button class="btn ghost" id="sair">Sair deste aparelho</button></div>
+  </section>
+</main>
+<div class="toast" id="toast"><span id="tmsg"></span><button id="tundo">Desfazer</button></div>
+<nav>
+  <button data-v="chamada" class="on"><b>✅</b>Chamada</button>
+  <button data-v="ranking"><b>🏆</b>Ranking</button>
+  <button data-v="alunas"><b>👧</b>Alunas</button>
+  <button data-v="dados"><b>📥</b>Dados</button>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const PESO={v:1,b:2,l:1,c:1};
+const ITENS=[['v','Verso'],['b','Bíblia'],['l','Lição'],['c','Desafio']];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const pontos=r=>ITENS.reduce((t,[k])=>t+(r[k]?PESO[k]:0),0);
+const hojeISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmt=iso=>iso.slice(8,10)+'/'+iso.slice(5,7);
+const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const TITULO=s=>s.toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(De|Da|Do|Das|Dos|E)\b/g,w=>w.toLowerCase());
+const nomeBonito=s=>{s=s.trim().replace(/\s+/g,' ');return s===s.toUpperCase()?TITULO(s):s};
+
+const lsg=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+let turma=lsg('es_turma')==='M'?'M':'F';
+const NT={F:'Meninas',M:'Meninos'};
+let db=null,alunas={},pres={},data=hojeISO(),carregou={a:false,p:false},ultimoDesfazer=null;
+
+/* ---------- navegação ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));
+  renderTudo();scrollTo(0,0);
+});
+function toast(msg,undo){$('tmsg').textContent=msg;$('tundo').style.display=undo?'':'none';ultimoDesfazer=undo||null;$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('on'),6000)}
+$('tundo').onclick=()=>{if(ultimoDesfazer)ultimoDesfazer();$('toast').classList.remove('on')};
+
+/* ---------- Firebase ---------- */
+// >>> COLE AQUI a configuração do seu app web do Firebase (passo 5 do LEIA-ME) <<<
+const FB={
+  apiKey:"AIzaSyCrgPrVdcPhGkBKXBMgy2tpNGloj1-2DIY",
+  authDomain:"escola-sabatina-primarios.firebaseapp.com",
+  projectId:"escola-sabatina-primarios",
+  storageBucket:"escola-sabatina-primarios.firebasestorage.app",
+  messagingSenderId:"146228619041",
+  appId:"1:146228619041:web:02595a636a052dd0748060"
+};
+const EMAIL_EQUIPE='equipe@escolasabatina.app'; // o mesmo e-mail que você cadastrou em Authentication
+const configurado=FB.apiKey&&FB.apiKey!=='COLE_AQUI';
+let auth,fs;
+if(configurado){firebase.initializeApp(FB);auth=firebase.auth();fs=firebase.firestore()}
+const idPres=(d,aid)=>d+'_'+aid;
+async function enviar(ops){
+  for(let i=0;i<ops.length;i+=400){
+    const b=fs.batch();
+    ops.slice(i,i+400).forEach(o=>{const ref=fs.doc((o.k==='a'?'alunas/':'presencas/')+o.id);o.d===null?b.delete(ref):b.set(ref,o.d)});
+    await b.commit();
+  }
+}
+async function salvaPres(aid,d,r){
+  const a=alunas[aid];const o={aluna:aid,nome:a?a.nome:aid,turma:a&&a.turma||turma,data:d,v:!!r.v,b:!!r.b,l:!!r.l,c:!!r.c};
+  try{await enviar([{k:'p',id:idPres(d,aid),d:o}])}catch(e){falha(e)}
+}
+async function removePres(aid,d){try{await enviar([{k:'p',id:idPres(d,aid),d:null}])}catch(e){falha(e)}}
+async function setAluna(id,a){try{await enviar([{k:'a',id,d:a}])}catch(e){falha(e)}}
+function falha(e){toast('Não foi possível salvar: '+((e&&e.message)||e))}
+
+/* ---------- chamada ---------- */
+function ativas(){return Object.entries(alunas).filter(([,a])=>a.turma===turma&&a.ativa!==false).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,'pt-BR'))}
+function renderChamada(){
+  const q=slug($('busca').value);
+  const ids=new Set(ativas().map(([id])=>id));
+  Object.values(pres).filter(p=>p.data===data&&p.turma===turma).forEach(p=>ids.add(p.aluna));
+  const lista=[...ids].map(id=>[id,alunas[id]||{nome:id}]).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,'pt-BR')).filter(([,a])=>!q||slug(a.nome).includes(q));
+  let np=0,tp=0;
+  $('lista').innerHTML=lista.map(([id,a])=>{
+    const r=pres[idPres(data,id)];
+    if(r){np++;tp+=pontos(r)}
+    return `<div class="card ${r?'in':''}" data-id="${esc(id)}"><div class="top"><button class="who" data-act="p"><i>${r?'✓':''}</i><span>${esc(a.nome)}</span></button>${r?`<span class="pts">${pontos(r)} pt</span>`:''}</div>`+
+      (r?`<div class="chips">${ITENS.map(([k,n])=>`<button class="chip ${r[k]?'on':''}" data-act="${k}">${n}<small>+${PESO[k]}</small></button>`).join('')}</div>`:'')+`</div>`;
+  }).join('')||'<div class="empty">Nenhum cadastro nesta turma ainda. Vá em <b>Alunas</b> ou <b>Dados</b> para importar.</div>';
+  $('s-pres').textContent=np;$('s-pts').textContent=tp;$('s-all').textContent=ativas().length;
+}
+$('lista').onclick=async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const aid=b.closest('.card').dataset.id,act=b.dataset.act,key=idPres(data,aid),r=pres[key];
+  try{
+    if(act==='p'){
+      if(r){const copia={...r};await removePres(aid,data);toast('Presença removida',()=>salvaPres(aid,data,copia))}
+      else await salvaPres(aid,data,{});
+    }else if(r){await salvaPres(aid,data,{...r,[act]:!r[act]})}
+  }catch(err){toast('Não foi possível salvar. Verifique sua permissão de edição.')}
+};
+$('dt').onchange=e=>{if(e.target.value){data=e.target.value;renderChamada()}};
+$('hoje').onclick=()=>{data=hojeISO();$('dt').value=data;renderChamada()};
+$('busca').oninput=renderChamada;
+
+/* ---------- ranking ---------- */
+function datasTodas(){return [...new Set(Object.values(pres).filter(p=>p.turma===turma).map(p=>p.data))].sort()}
+function opcoesPeriodo(){
+  const ms=[...new Set(datasTodas().map(d=>d.slice(0,7)))];const atual=$('per').value||'tudo';
+  $('per').innerHTML='<option value="tudo">Todo o período</option>'+ms.map(m=>`<option value="${m}">${MESES[+m.slice(5)-1]} ${m.slice(0,4)}</option>`).join('');
+  $('per').value=[...$('per').options].some(o=>o.value===atual)?atual:'tudo';
+}
+$('per').onchange=renderRanking;
+function renderRanking(){
+  const per=$('per').value||'tudo';
+  const reg=Object.values(pres).filter(p=>p.turma===turma&&(per==='tudo'||p.data.startsWith(per)));
+  const datas=[...new Set(reg.map(p=>p.data))].sort();
+  const por={};
+  reg.forEach(p=>{const o=por[p.aluna]||(por[p.aluna]={id:p.aluna,nome:(alunas[p.aluna]||{nome:p.nome||p.aluna}).nome,tot:0,n:0,d:{}});const s=pontos(p);o.tot+=s;o.n++;o.d[p.data]=s});
+  const lista=Object.values(por).sort((a,b)=>b.tot-a.tot||b.n-a.n||a.nome.localeCompare(b.nome,'pt-BR'));
+  const max=lista[0]?lista[0].tot:1;
+  if(!lista.length){$('rank').innerHTML='<div class="empty">Sem registros neste período.</div>';$('matriz').innerHTML='';return}
+  let pos=0,ant=null;
+  $('rank').innerHTML=lista.map((o,i)=>{if(o.tot!==ant){pos=i+1;ant=o.tot}
+    return `<div class="card"><div class="rk"><div class="pos ${pos<4?'m'+pos:''}">${pos<4?['🥇','🥈','🥉'][pos-1]:pos+'º'}</div><div class="nm"><b>${esc(o.nome)}</b><small>${o.n} presença${o.n>1?'s':''} · média ${(o.tot/o.n).toFixed(1).replace('.',',')}</small><div class="meter"><u style="width:${max?o.tot/max*100:0}%"></u></div></div><div class="tot">${o.tot}</div></div></div>`}).join('');
+  $('matriz').innerHTML=`<table><thead><tr><th>Aluna</th>${datas.map(d=>`<th>${fmt(d)}</th>`).join('')}<th>Total</th></tr></thead><tbody>`+
+    lista.map(o=>`<tr><td>${esc(o.nome)}</td>${datas.map(d=>o.d[d]==null?'<td class="z">·</td>':`<td>${o.d[d]}</td>`).join('')}<td><b>${o.tot}</b></td></tr>`).join('')+
+    `<tr><td><b>Total do dia</b></td>${datas.map(d=>`<td><b>${lista.reduce((t,o)=>t+(o.d[d]||0),0)}</b></td>`).join('')}<td><b>${lista.reduce((t,o)=>t+o.tot,0)}</b></td></tr></tbody></table>`;
+}
+
+/* ---------- alunas ---------- */
+function renderGerir(){
+  const l=Object.entries(alunas).filter(([,a])=>a.turma===turma).sort((a,b)=>(b[1].ativa!==false)-(a[1].ativa!==false)||a[1].nome.localeCompare(b[1].nome,'pt-BR'));
+  $('gerir').innerHTML=l.map(([id,a])=>`<div class="row ${a.ativa===false?'off':''}" data-id="${esc(id)}"><span>${esc(a.nome)}</span><button class="btn ghost sm" data-g="ren">Renomear</button><button class="btn ghost sm" data-g="at">${a.ativa===false?'Reativar':'Desativar'}</button></div>`).join('')||'<div class="empty">Nenhuma aluna.</div>';
+}
+$('add').onclick=async()=>{
+  const n=nomeBonito($('novo').value);if(!n)return;const id=turma.toLowerCase()+'-'+slug(n);
+  if(alunas[id]){toast('Essa aluna já está cadastrada');return}
+  $('novo').value='';await setAluna(id,{nome:n,ativa:true,turma});toast(n+' adicionada')
+};
+$('gerir').onclick=async e=>{
+  const b=e.target.closest('[data-g]');if(!b)return;const id=b.closest('.row').dataset.id,a=alunas[id];
+  try{
+    if(b.dataset.g==='at')await setAluna(id,{...a,ativa:a.ativa===false});
+    else{
+      const row=b.closest('.row');row.innerHTML=`<input type="text" value="${esc(a.nome)}" id="ren-in"><button class="btn sm" id="ren-ok">Salvar</button>`;
+      $('ren-in').focus();
+      $('ren-ok').onclick=async()=>{const n=nomeBonito($('ren-in').value);if(n)await setAluna(id,{...a,nome:n})};
+    }
+  }catch(err){toast('Erro ao salvar')}
+};
+
+/* ---------- importação / exportação ---------- */
+$('regras').innerHTML=ITENS.map(([k,n])=>`<div class="row"><span>${n}</span><b>${PESO[k]} ponto${PESO[k]>1?'s':''}</b></div>`).join('')+'<div class="note" style="margin-top:8px">Estar presente já registra a aluna; sem nenhum item marcado vale 0 ponto.</div>';
+const serialParaISO=n=>new Date(Date.UTC(1899,11,30)+Math.floor(n)*864e5).toISOString().slice(0,10);
+$('arq').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;const out=$('imp-res');out.textContent='Lendo arquivo…';
+  try{
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+    let linhas=null,CN='NOME DA ALUNA';
+    for(const nm of wb.SheetNames){const j=XLSX.utils.sheet_to_json(wb.Sheets[nm],{defval:null});if(j.length){const k=['NOME DA ALUNA','NOME DO ALUNO'].find(c=>c in j[0]);if(k){linhas=j;CN=k;break}}}
+    if(!linhas){out.textContent='Não encontrei a coluna "NOME DA ALUNA" ou "NOME DO ALUNO" no arquivo.';return}
+    const sim=v=>String(v||'').trim().toUpperCase()==='SIM';
+    const mapa={},novas={};
+    for(const r of linhas){
+      const nome=nomeBonito(String(r[CN]||''));if(!nome)continue;
+      let h=r['Hora de conclusão'];let d=typeof h==='number'?serialParaISO(h):(h instanceof Date?h.toISOString().slice(0,10):null);
+      if(!d&&typeof h==='string'){const m=h.match(/(\d{2})\/(\d{2})\/(\d{4})/);if(m)d=`${m[3]}-${m[2]}-${m[1]}`;else if(/^\d{4}-\d{2}-\d{2}/.test(h))d=h.slice(0,10)}
+      if(!d)continue;
+      const aid=turma.toLowerCase()+'-'+slug(nome);
+      mapa[idPres(d,aid)]={aluna:aid,nome,turma,data:d,v:sim(r['VERSO']),b:sim(r['BÍBLIA']),l:sim(r['LIÇÃO']),c:sim(r['DESAFIO'])};
+      if(!alunas[aid])novas[aid]={nome,ativa:true,turma};
+    }
+    const ops=[...Object.entries(novas).map(([id,d])=>({k:'a',id,d})),...Object.entries(mapa).map(([id,d])=>({k:'p',id,d}))];
+    for(let i=0;i<ops.length;i+=120){await enviar(ops.slice(i,i+120));out.textContent=`Importando… ${Math.min(i+120,ops.length)}/${ops.length}`}
+    out.textContent=`Pronto: ${Object.keys(mapa).length} registros (duplicados na mesma data foram unidos) e ${Object.keys(novas).length} aluna(s) nova(s).`;
+  }catch(err){out.textContent='Erro ao importar: '+(err&&err.message||err)}
+  e.target.value='';
+};
+$('copia').onclick=async()=>{
+  const l=['Data;Turma;Aluna;Verso;Bíblia;Lição;Desafio;Pontos',...Object.values(pres).sort((a,b)=>a.data.localeCompare(b.data)||a.nome.localeCompare(b.nome,'pt-BR')).map(p=>[p.data,NT[p.turma]||'',p.nome,...ITENS.map(([k])=>p[k]?'SIM':'NÃO'),pontos(p)].join(';'))].join('\n');
+  try{await navigator.clipboard.writeText(l);$('copia-res').textContent='Copiado! Cole no Excel ou Bloco de Notas.'}
+  catch(e){$('copia-res').innerHTML='<pre>'+esc(l)+'</pre>'}
+};
+
+/* ---------- turma ---------- */
+function marcaTurma(){
+  document.querySelectorAll('.turmas button').forEach(b=>b.classList.toggle('on',b.dataset.t===turma));
+  $('imp-turma').textContent=NT[turma];
+}
+document.querySelectorAll('.turmas button').forEach(b=>b.onclick=()=>{turma=b.dataset.t;try{localStorage.setItem('es_turma',turma)}catch(e){};marcaTurma();$('per').value='tudo';if(db)renderTudo()});
+marcaTurma();
+
+/* ---------- ciclo ---------- */
+function renderTudo(){
+  renderChamada();
+  if($('v-ranking').classList.contains('on')){opcoesPeriodo();renderRanking()}
+  if($('v-alunas').classList.contains('on')&&!document.getElementById('ren-in'))renderGerir();
+}
+function aviso(msg){$('lista').innerHTML=`<div class="empty">${msg}</div>`}
+let assinou=false;
+function assina(){
+  if(assinou)return;assinou=true;db=true;
+  fs.collection('alunas').onSnapshot(q=>{const a={};q.forEach(d=>{const x=d.data();a[d.id]={nome:x.nome,ativa:x.ativa!==false,turma:x.turma||'F'}});alunas=a;carregou.a=true;renderTudo()},e=>falha(e));
+  fs.collection('presencas').onSnapshot(q=>{const p={};q.forEach(d=>p[d.id]=d.data());pres=p;carregou.p=true;renderTudo()},e=>falha(e));
+}
+$('dt').value=data;
+$('sair').onclick=()=>auth&&auth.signOut().then(()=>location.reload());
+if(!configurado){
+  aviso('O site ainda não foi ligado ao Firebase. Siga o passo 5 do LEIA-ME e cole a configuração no arquivo.');
+}else{
+  aviso('Conectando…');
+  auth.onAuthStateChanged(u=>{
+    if(u){$('login').classList.remove('on');assina()}
+    else{$('login').classList.add('on');$('pin').focus()}
+  });
+  const tenta=()=>{const p=$('pin').value;if(!p)return;$('pin-err').textContent='';
+    auth.signInWithEmailAndPassword(EMAIL_EQUIPE,p).catch(e=>{$('pin-err').textContent=/network/i.test(e.code)?'Erro de conexão.':'Senha incorreta.'})};
+  $('pin-ok').onclick=tenta;$('pin').onkeydown=e=>{if(e.key==='Enter')tenta()};
+}
+</script>
+</body>
+</html>
