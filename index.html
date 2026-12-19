@@ -29,6 +29,7 @@ header h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.6px}
 .seg button{flex:1;min-height:42px;border:0;border-radius:12px;background:transparent;color:var(--mute);font-weight:700;font-size:15px}
 .seg button.on{background:var(--card);color:var(--pri);box-shadow:0 1px 6px rgba(20,20,40,.12)}
 body.sem-seg .seg{display:none}
+body:not(.rk) .seg button[data-t="G"]{display:none}
 main{max-width:760px;margin:0 auto;padding:14px 20px 0}
 .view{display:none}.view.on{display:block}
 .card{background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:14px;margin-bottom:12px}
@@ -169,7 +170,7 @@ nav button.on em{display:inline}
 
 <header>
   <h1 id="ttl">Chamada</h1>
-  <div class="seg" id="seg"><button data-t="F">Meninas</button><button data-t="M">Meninos</button></div>
+  <div class="seg" id="seg"><button data-t="F">Meninas</button><button data-t="M">Meninos</button><button data-t="G">Geral</button></div>
 </header>
 <main>
   <section id="v-chamada" class="view on">
@@ -282,6 +283,7 @@ let turma=['F','M'].includes(lsg('es_turma'))?lsg('es_turma'):'';
 const NT={F:'Meninas',M:'Meninos'};
 let db=null,alunas={},pres={},data=ultimoSabado(),carregou={a:false,p:false},ultimoDesfazer=null;
 let tri=Math.floor(new Date().getMonth()/3)+1,anoR=ANO;
+let rkEsc=turma||'G'; /* escopo do ranking: F, M ou G (geral) */
 const TITULOS={chamada:'Chamada',ranking:'Ranking',alunas:'Alunos',dados:'Configurações'};
 let viewAtual='chamada';
 
@@ -292,6 +294,8 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+viewAtual));
   $('ttl').textContent=TITULOS[viewAtual];
   document.body.classList.toggle('sem-seg',viewAtual==='dados');
+  document.body.classList.toggle('rk',viewAtual==='ranking');
+  marcaTurma();
   renderTudo();scrollTo(0,0);
 });
 function toast(msg,undo){$('tmsg').textContent=msg;$('tundo').style.display=undo?'':'none';ultimoDesfazer=undo||null;$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('on'),6000)}
@@ -399,18 +403,17 @@ function renderRanking(){
   document.querySelectorAll('#per button').forEach(b=>b.classList.toggle('on',+b.dataset.tri===tri));
   $('atxt').textContent=anoR+' · '+MESES_TRI[tri];
   $('anext').disabled=anoR>=ANO+1;$('aprev').disabled=anoR<=ANO-1;
-  if(!turma){$('rank').innerHTML=escolhaHTML();ligaEscolha($('rank'));$('matriz').innerHTML='';return}
-  const reg=Object.values(pres).filter(p=>p.turma===turma&&+p.data.slice(0,4)===anoR&&Math.floor((+p.data.slice(5,7)-1)/3)+1===tri);
+  const reg=Object.values(pres).filter(p=>(rkEsc==='G'||p.turma===rkEsc)&&+p.data.slice(0,4)===anoR&&Math.floor((+p.data.slice(5,7)-1)/3)+1===tri);
   const datas=[...new Set(reg.map(p=>p.data))].sort();
   const por={};
-  reg.forEach(p=>{const o=por[p.aluna]||(por[p.aluna]={id:p.aluna,nome:(alunas[p.aluna]||{nome:p.nome||p.aluna}).nome,tot:0,n:0,d:{}});const s=pontos(p);o.tot+=s;if(p.p!==false)o.n++;o.d[p.data]=s});
+  reg.forEach(p=>{const o=por[p.aluna]||(por[p.aluna]={id:p.aluna,t:(alunas[p.aluna]||{}).turma||p.turma,nome:(alunas[p.aluna]||{nome:p.nome||p.aluna}).nome,tot:0,n:0,d:{}});const s=pontos(p);o.tot+=s;if(p.p!==false)o.n++;o.d[p.data]=s});
   const lista=Object.values(por).sort((a,b)=>b.tot-a.tot||b.n-a.n||a.nome.localeCompare(b.nome,'pt-BR'));
   if(!lista.length){$('rank').innerHTML='<div class="empty">Sem registros neste trimestre.</div>';$('matriz').innerHTML='';return}
   let pos=0,ant=null;lista.forEach((o,i)=>{if(o.tot!==ant){pos=i+1;ant=o.tot}o.pos=pos});
   const top=lista.slice(0,3),rest=lista.slice(3);
   const ordem=top.length===3?[1,0,2]:top.map((_,i)=>i);
-  const pod=ordem.map(i=>{const o=top[i];return `<div class="p h${i+1}"><span class="av">${esc(iniciais(o.nome))}</span><b>${esc(o.nome)}</b><em>${o.tot} pts</em><u>${o.pos}</u></div>`}).join('');
-  const rs=rest.map(o=>`<div class="rk"><div class="pos">${o.pos}</div><span class="av sm">${esc(iniciais(o.nome))}</span><div class="nm"><b>${esc(o.nome)}</b><small>${o.n} presença${o.n===1?'':'s'}</small></div><div class="tot">${o.tot}</div></div>`).join('');
+  const pod=ordem.map(i=>{const o=top[i];return `<div class="p h${i+1}"><span class="av">${esc(iniciais(o.nome))}</span><b>${esc(o.nome)}</b>${rkEsc==='G'&&NT[o.t]?`<small style="color:var(--mute);font-size:11.5px">${NT[o.t]}</small>`:''}<em>${o.tot} pts</em><u>${o.pos}</u></div>`}).join('');
+  const rs=rest.map(o=>`<div class="rk"><div class="pos">${o.pos}</div><span class="av sm">${esc(iniciais(o.nome))}</span><div class="nm"><b>${esc(o.nome)}</b><small>${o.n} presença${o.n===1?'':'s'}${rkEsc==='G'&&NT[o.t]?' · '+NT[o.t]:''}</small></div><div class="tot">${o.tot}</div></div>`).join('');
   $('rank').innerHTML=`<div class="pod">${pod}</div>`+(rest.length?`<div class="card rest">${rs}</div>`:'');
   $('matriz').innerHTML=`<table><thead><tr><th>Nome</th>${datas.map(d=>`<th>${fmt(d)}</th>`).join('')}<th>Total</th></tr></thead><tbody>`+
     lista.map(o=>`<tr><td>${esc(o.nome)}</td>${datas.map(d=>o.d[d]==null?'<td class="z">·</td>':`<td>${o.d[d]}</td>`).join('')}<td><b>${o.tot}</b></td></tr>`).join('')+
@@ -474,13 +477,14 @@ $('copia').onclick=async()=>{
 
 /* ---------- turma selecionada (cor) ---------- */
 function marcaTurma(){
-  document.documentElement.dataset.t=turma;
+  const ver=viewAtual==='ranking'?rkEsc:turma;
+  document.documentElement.dataset.t=ver;
   const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content='#F5F5F7';
-  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.t===turma));
+  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.t===ver));
   $('lote-turma').textContent=NT[turma]||'nenhuma';
 }
-function escolheTurma(t){turma=t;try{localStorage.setItem('es_turma',turma)}catch(e){};marcaTurma();if(db)renderTudo();else renderChamada()}
-document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>escolheTurma(b.dataset.t));
+function escolheTurma(t){turma=t;rkEsc=t;try{localStorage.setItem('es_turma',turma)}catch(e){};marcaTurma();if(db)renderTudo();else renderChamada()}
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{if(b.dataset.t==='G'){rkEsc='G';marcaTurma();renderRanking()}else escolheTurma(b.dataset.t)});
 marcaTurma();
 
 /* ---------- ciclo ---------- */
