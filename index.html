@@ -66,7 +66,7 @@ td:first-child,th:first-child{position:sticky;left:0;text-align:left;background:
 th:first-child{background:var(--soft)}
 td.z{color:var(--mute)}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:6}
-nav button{flex:1;background:none;border:0;padding:6px 0;color:var(--mute);font-size:12px;cursor:pointer;border-radius:12px}
+nav button{flex:1;min-width:0;background:none;border:0;padding:6px 0;color:var(--mute);font-size:12px;cursor:pointer;border-radius:12px}
 nav button b{display:block;font-size:20px;font-weight:400}
 nav button.on{color:var(--pri);font-weight:700;background:var(--soft)}
 .empty{text-align:center;color:var(--mute);padding:26px 10px}
@@ -135,7 +135,7 @@ pre{white-space:pre-wrap;background:var(--soft);padding:10px;border-radius:10px;
   <button data-v="chamada" class="on"><b>✅</b>Chamada</button>
   <button data-v="ranking"><b>🏆</b>Ranking</button>
   <button data-v="alunas"><b>👥</b>Turma</button>
-  <button data-v="dados"><b>📥</b>Dados</button>
+  <button data-v="dados"><b>⚙️</b>Configurações</button>
 </nav>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
