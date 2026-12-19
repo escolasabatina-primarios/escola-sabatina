@@ -75,9 +75,11 @@ main{max-width:760px;margin:0 auto;padding:14px 20px 0}
 .per{display:flex;gap:8px;margin-bottom:8px}
 .per button{flex:1;height:40px;border:0;border-radius:20px;background:var(--card);color:var(--mute);font-weight:700;font-size:14px}
 .per button.on{background:var(--pri);color:var(--on)}
-.ano{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 14px;color:var(--mute);font-size:14px;font-weight:600}
-.ano button{width:40px;height:40px;border:0;background:transparent;border-radius:12px;display:grid;place-items:center;color:var(--ink)}
-.ano button:disabled{opacity:.3}
+.anob{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:6px;margin-bottom:10px}
+.anob button{width:48px;height:48px;border:0;border-radius:12px;background:var(--soft);color:var(--pri);display:grid;place-items:center}
+.anob button:disabled{opacity:.3}
+.anob div{text-align:center}.anob small{display:block;font-size:12px;color:var(--mute);font-weight:500}.anob b{font-size:28px;font-weight:800;color:var(--pri);line-height:1.1}
+.trin{text-align:center;color:var(--mute);font-size:14px;font-weight:600;margin:0 0 14px}
 .pod{display:flex;gap:10px;align-items:flex-end;margin-bottom:12px}
 .pod .p{flex:1;min-width:0;background:var(--card);border-radius:20px;box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:12px 6px;gap:4px;text-align:center}
 .pod .p b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -188,8 +190,9 @@ nav button.on em{display:inline}
   </section>
 
   <section id="v-ranking" class="view">
+    <div class="anob"><button id="aprev" aria-label="Ano anterior"><span data-ic="left" data-s="22"></span></button><div><small>Ano</small><b id="ayr"></b></div><button id="anext" aria-label="Próximo ano"><span data-ic="right" data-s="22"></span></button></div>
     <div class="per" id="per"></div>
-    <div class="ano"><button id="aprev" aria-label="Ano anterior"><span data-ic="left" data-s="20"></span></button><span id="atxt"></span><button id="anext" aria-label="Próximo ano"><span data-ic="right" data-s="20"></span></button></div>
+    <p class="trin" id="atxt"></p>
     <div id="rank"></div>
     <h2>Pontos por data</h2>
     <div class="wrap" id="matriz"></div>
@@ -401,7 +404,7 @@ $('anext').onclick=()=>{anoR++;renderRanking()};
 const MESES_TRI=['','janeiro a março','abril a junho','julho a setembro','outubro a dezembro'];
 function renderRanking(){
   document.querySelectorAll('#per button').forEach(b=>b.classList.toggle('on',+b.dataset.tri===tri));
-  $('atxt').textContent=anoR+' · '+MESES_TRI[tri];
+  $('ayr').textContent=anoR;$('atxt').textContent=tri+'º trimestre · '+MESES_TRI[tri];
   $('anext').disabled=anoR>=ANO+1;$('aprev').disabled=anoR<=ANO-1;
   const reg=Object.values(pres).filter(p=>(rkEsc==='G'||p.turma===rkEsc)&&+p.data.slice(0,4)===anoR&&Math.floor((+p.data.slice(5,7)-1)/3)+1===tri);
   const datas=[...new Set(reg.map(p=>p.data))].sort();
