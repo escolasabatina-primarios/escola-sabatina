@@ -106,14 +106,19 @@ pre{white-space:pre-wrap;background:var(--soft);padding:10px;border-radius:10px;
 
   <section id="v-alunas" class="view">
     <div class="bar"><input type="text" id="novo" placeholder="Nome do novo aluno(a)"><button class="btn" id="add">Adicionar</button></div>
-    <p class="note">Quem sai da turma pode ser desativada: o histórico e os pontos continuam guardados.</p>
+    <p class="note">Quem sair da turma pode ser desativado(a): o histórico e os pontos continuam guardados.</p>
+    <details><summary>Cadastrar vários de uma vez</summary>
+      <p class="note">Um nome por linha. Os nomes entram na turma selecionada no topo (<b id="lote-turma"></b>). Nomes já cadastrados são ignorados.</p>
+      <textarea id="lote" rows="6" style="width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:var(--ink)" placeholder="Maria da Silva&#10;João Souza"></textarea>
+      <div class="bar" style="margin-top:8px"><button class="btn" id="lote-ok">Cadastrar lista</button></div>
+    </details>
     <div id="gerir"></div>
   </section>
 
   <section id="v-dados" class="view">
     <h2>Importar respostas do Forms</h2>
-    <div class="note"><b>Atenção:</b> o arquivo é importado para a turma que está selecionada no topo (<span id="imp-turma"></span>). Importe a planilha das meninas com <b>Meninas</b> selecionado e a dos meninos com <b>Meninos</b>.</div>
-    <p class="note">No Microsoft Forms: Respostas → Abrir no Excel. Envie o arquivo .xlsx aqui. Quem já tem registro na mesma data é atualizada (sem duplicar) e alunas novas são cadastradas.</p>
+    <div class="note"><b>Atenção:</b> o arquivo é importado para a turma que está selecionada no topo (<span id="imp-turma"></span>). Importe a planilha de cada turma com a turma correspondente selecionada.</div>
+    <p class="note">No Microsoft Forms: Respostas → Abrir no Excel. Envie o arquivo .xlsx aqui. Quem já tem registro na mesma data é atualizado(a), sem duplicar, e nomes novos são cadastrados.</p>
     <div class="bar"><input type="file" id="arq" accept=".xlsx,.xls,.csv"></div>
     <div id="imp-res" class="note"></div>
     <h2>Regras de pontuação</h2>
@@ -129,7 +134,7 @@ pre{white-space:pre-wrap;background:var(--soft);padding:10px;border-radius:10px;
 <nav>
   <button data-v="chamada" class="on"><b>✅</b>Chamada</button>
   <button data-v="ranking"><b>🏆</b>Ranking</button>
-  <button data-v="alunas"><b>👧</b>Alunas</button>
+  <button data-v="alunas"><b>👥</b>Turma</button>
   <button data-v="dados"><b>📥</b>Dados</button>
 </nav>
 
@@ -151,7 +156,7 @@ const TITULO=s=>s.toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase()
 const nomeBonito=s=>{s=s.trim().replace(/\s+/g,' ');return s===s.toUpperCase()?TITULO(s):s};
 
 const lsg=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
-let turma=lsg('es_turma')==='M'?'M':'F';
+let turma=['F','M'].includes(lsg('es_turma'))?lsg('es_turma'):'';
 const NT={F:'Meninas',M:'Meninos'};
 let db=null,alunas={},pres={},data=hojeISO(),carregou={a:false,p:false},ultimoDesfazer=null;
 
@@ -197,6 +202,7 @@ function falha(e){toast('Não foi possível salvar: '+((e&&e.message)||e))}
 /* ---------- chamada ---------- */
 function ativas(){return Object.entries(alunas).filter(([,a])=>a.turma===turma&&a.ativa!==false).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,'pt-BR'))}
 function renderChamada(){
+  if(!turma){$('lista').innerHTML='<div class="empty" style="font-size:17px">👆 Escolha a turma no topo:<br><b>Meninas</b> ou <b>Meninos</b></div>';$('s-pres').textContent=0;$('s-pts').textContent=0;$('s-all').textContent=0;return}
   const q=slug($('busca').value);
   const ids=new Set(ativas().map(([id])=>id));
   Object.values(pres).filter(p=>p.data===data&&p.turma===turma).forEach(p=>ids.add(p.aluna));
@@ -207,7 +213,7 @@ function renderChamada(){
     if(r){np++;tp+=pontos(r)}
     return `<div class="card ${r?'in':''}" data-id="${esc(id)}"><div class="top"><button class="who" data-act="p"><i>${r?'✓':''}</i><span>${esc(a.nome)}</span></button>${r?`<span class="pts">${pontos(r)} pt</span>`:''}</div>`+
       (r?`<div class="chips">${ITENS.map(([k,n])=>`<button class="chip ${r[k]?'on':''}" data-act="${k}">${n}<small>+${PESO[k]}</small></button>`).join('')}</div>`:'')+`</div>`;
-  }).join('')||'<div class="empty">Nenhum cadastro nesta turma ainda. Vá em <b>Alunas</b> ou <b>Dados</b> para importar.</div>';
+  }).join('')||'<div class="empty">Nenhum cadastro nesta turma ainda. Vá em <b>Turma</b> para cadastrar os nomes.</div>';
   $('s-pres').textContent=np;$('s-pts').textContent=tp;$('s-all').textContent=ativas().length;
 }
 $('lista').onclick=async e=>{
@@ -244,7 +250,7 @@ function renderRanking(){
   let pos=0,ant=null;
   $('rank').innerHTML=lista.map((o,i)=>{if(o.tot!==ant){pos=i+1;ant=o.tot}
     return `<div class="card"><div class="rk"><div class="pos ${pos<4?'m'+pos:''}">${pos<4?['🥇','🥈','🥉'][pos-1]:pos+'º'}</div><div class="nm"><b>${esc(o.nome)}</b><small>${o.n} presença${o.n>1?'s':''} · média ${(o.tot/o.n).toFixed(1).replace('.',',')}</small><div class="meter"><u style="width:${max?o.tot/max*100:0}%"></u></div></div><div class="tot">${o.tot}</div></div></div>`}).join('');
-  $('matriz').innerHTML=`<table><thead><tr><th>Aluna</th>${datas.map(d=>`<th>${fmt(d)}</th>`).join('')}<th>Total</th></tr></thead><tbody>`+
+  $('matriz').innerHTML=`<table><thead><tr><th>Nome</th>${datas.map(d=>`<th>${fmt(d)}</th>`).join('')}<th>Total</th></tr></thead><tbody>`+
     lista.map(o=>`<tr><td>${esc(o.nome)}</td>${datas.map(d=>o.d[d]==null?'<td class="z">·</td>':`<td>${o.d[d]}</td>`).join('')}<td><b>${o.tot}</b></td></tr>`).join('')+
     `<tr><td><b>Total do dia</b></td>${datas.map(d=>`<td><b>${lista.reduce((t,o)=>t+(o.d[d]||0),0)}</b></td>`).join('')}<td><b>${lista.reduce((t,o)=>t+o.tot,0)}</b></td></tr></tbody></table>`;
 }
@@ -252,12 +258,12 @@ function renderRanking(){
 /* ---------- alunas ---------- */
 function renderGerir(){
   const l=Object.entries(alunas).filter(([,a])=>a.turma===turma).sort((a,b)=>(b[1].ativa!==false)-(a[1].ativa!==false)||a[1].nome.localeCompare(b[1].nome,'pt-BR'));
-  $('gerir').innerHTML=l.map(([id,a])=>`<div class="row ${a.ativa===false?'off':''}" data-id="${esc(id)}"><span>${esc(a.nome)}</span><button class="btn ghost sm" data-g="ren">Renomear</button><button class="btn ghost sm" data-g="at">${a.ativa===false?'Reativar':'Desativar'}</button></div>`).join('')||'<div class="empty">Nenhuma aluna.</div>';
+  $('gerir').innerHTML=l.map(([id,a])=>`<div class="row ${a.ativa===false?'off':''}" data-id="${esc(id)}"><span>${esc(a.nome)}</span><button class="btn ghost sm" data-g="ren">Renomear</button><button class="btn ghost sm" data-g="at">${a.ativa===false?'Reativar':'Desativar'}</button></div>`).join('')||'<div class="empty">Nenhum cadastro nesta turma.</div>';
 }
 $('add').onclick=async()=>{
-  const n=nomeBonito($('novo').value);if(!n)return;const id=turma.toLowerCase()+'-'+slug(n);
+  const n=nomeBonito($('novo').value);if(!n)return;if(!turma){toast('Escolha primeiro a turma no topo');return}const id=turma.toLowerCase()+'-'+slug(n);
   if(alunas[id]){toast('Essa aluna já está cadastrada');return}
-  $('novo').value='';await setAluna(id,{nome:n,ativa:true,turma});toast(n+' adicionada')
+  $('novo').value='';await setAluna(id,{nome:n,ativa:true,turma});toast(n+' cadastrado(a)')
 };
 $('gerir').onclick=async e=>{
   const b=e.target.closest('[data-g]');if(!b)return;const id=b.closest('.row').dataset.id,a=alunas[id];
@@ -271,11 +277,19 @@ $('gerir').onclick=async e=>{
   }catch(err){toast('Erro ao salvar')}
 };
 
+$('lote-ok').onclick=async()=>{
+  if(!turma){toast('Escolha primeiro a turma no topo');return}
+  const nomes=[...new Set($('lote').value.split('\n').map(nomeBonito).filter(Boolean))];
+  const ops=nomes.map(n=>({n,id:turma.toLowerCase()+'-'+slug(n)})).filter(x=>!alunas[x.id]).map(x=>({k:'a',id:x.id,d:{nome:x.n,ativa:true,turma}}));
+  if(!ops.length){toast('Nenhum nome novo para cadastrar');return}
+  try{await enviar(ops);$('lote').value='';toast(ops.length+' cadastrado(s) em '+NT[turma])}catch(e){falha(e)}
+};
+
 /* ---------- importação / exportação ---------- */
 $('regras').innerHTML=ITENS.map(([k,n])=>`<div class="row"><span>${n}</span><b>${PESO[k]} ponto${PESO[k]>1?'s':''}</b></div>`).join('')+'<div class="note" style="margin-top:8px">Estar presente já registra a aluna; sem nenhum item marcado vale 0 ponto.</div>';
 const serialParaISO=n=>new Date(Date.UTC(1899,11,30)+Math.floor(n)*864e5).toISOString().slice(0,10);
 $('arq').onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;const out=$('imp-res');out.textContent='Lendo arquivo…';
+  const f=e.target.files[0];if(!f)return;if(!turma){toast('Escolha primeiro a turma no topo');e.target.value='';return}const out=$('imp-res');out.textContent='Lendo arquivo…';
   try{
     const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
     let linhas=null,CN='NOME DA ALUNA';
@@ -294,12 +308,12 @@ $('arq').onchange=async e=>{
     }
     const ops=[...Object.entries(novas).map(([id,d])=>({k:'a',id,d})),...Object.entries(mapa).map(([id,d])=>({k:'p',id,d}))];
     for(let i=0;i<ops.length;i+=120){await enviar(ops.slice(i,i+120));out.textContent=`Importando… ${Math.min(i+120,ops.length)}/${ops.length}`}
-    out.textContent=`Pronto: ${Object.keys(mapa).length} registros (duplicados na mesma data foram unidos) e ${Object.keys(novas).length} aluna(s) nova(s).`;
+    out.textContent=`Pronto: ${Object.keys(mapa).length} registros (duplicados na mesma data foram unidos) e ${Object.keys(novas).length} nome(s) novo(s).`;
   }catch(err){out.textContent='Erro ao importar: '+(err&&err.message||err)}
   e.target.value='';
 };
 $('copia').onclick=async()=>{
-  const l=['Data;Turma;Aluna;Verso;Bíblia;Lição;Desafio;Pontos',...Object.values(pres).sort((a,b)=>a.data.localeCompare(b.data)||a.nome.localeCompare(b.nome,'pt-BR')).map(p=>[p.data,NT[p.turma]||'',p.nome,...ITENS.map(([k])=>p[k]?'SIM':'NÃO'),pontos(p)].join(';'))].join('\n');
+  const l=['Data;Turma;Aluno(a);Verso;Bíblia;Lição;Desafio;Pontos',...Object.values(pres).sort((a,b)=>a.data.localeCompare(b.data)||a.nome.localeCompare(b.nome,'pt-BR')).map(p=>[p.data,NT[p.turma]||'',p.nome,...ITENS.map(([k])=>p[k]?'SIM':'NÃO'),pontos(p)].join(';'))].join('\n');
   try{await navigator.clipboard.writeText(l);$('copia-res').textContent='Copiado! Cole no Excel ou Bloco de Notas.'}
   catch(e){$('copia-res').innerHTML='<pre>'+esc(l)+'</pre>'}
 };
@@ -307,7 +321,7 @@ $('copia').onclick=async()=>{
 /* ---------- turma ---------- */
 function marcaTurma(){
   document.querySelectorAll('.turmas button').forEach(b=>b.classList.toggle('on',b.dataset.t===turma));
-  $('imp-turma').textContent=NT[turma];
+  $('imp-turma').textContent=NT[turma]||'nenhuma';$('lote-turma').textContent=NT[turma]||'nenhuma';
 }
 document.querySelectorAll('.turmas button').forEach(b=>b.onclick=()=>{turma=b.dataset.t;try{localStorage.setItem('es_turma',turma)}catch(e){};marcaTurma();$('per').value='tudo';if(db)renderTudo()});
 marcaTurma();
