@@ -129,7 +129,7 @@ pre{white-space:pre-wrap;background:var(--soft);padding:10px;border-radius:10px;
 nav{position:fixed;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));max-width:728px;margin:0 auto;height:64px;border-radius:32px;background:var(--card);box-shadow:0 8px 28px rgba(20,20,40,.18);display:flex;align-items:center;padding:8px;gap:4px;z-index:6}
 nav button{flex:1;height:48px;border:0;border-radius:24px;background:transparent;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:6px;padding:0;min-width:0}
 nav button em{display:none;font-style:normal;font-size:13px;font-weight:700;white-space:nowrap}
-nav button.on{flex:1.9;background:var(--soft);color:var(--pri)}
+nav button.on{flex:2.4;background:var(--soft);color:var(--pri)}
 nav button.on em{display:inline}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;padding:12px 16px;border-radius:14px;display:none;z-index:9;justify-content:space-between;align-items:center;max-width:520px;margin:auto;font-size:15px}
 .toast.on{display:flex}
@@ -226,7 +226,7 @@ nav button.on em{display:inline}
 <nav>
   <button data-v="chamada" class="on" aria-label="Chamada"><span data-ic="clip"></span><em>Chamada</em></button>
   <button data-v="ranking" aria-label="Ranking"><span data-ic="trophy"></span><em>Ranking</em></button>
-  <button data-v="alunas" aria-label="Turma"><span data-ic="users"></span><em>Turma</em></button>
+  <button data-v="alunas" aria-label="Turma de Alunos"><span data-ic="users"></span><em>Turma de Alunos</em></button>
   <button data-v="dados" aria-label="Configurações"><span data-ic="sliders"></span><em>Configurações</em></button>
 </nav>
 
@@ -282,7 +282,7 @@ let turma=['F','M'].includes(lsg('es_turma'))?lsg('es_turma'):'';
 const NT={F:'Meninas',M:'Meninos'};
 let db=null,alunas={},pres={},data=ultimoSabado(),carregou={a:false,p:false},ultimoDesfazer=null;
 let tri=Math.floor(new Date().getMonth()/3)+1,anoR=ANO;
-const TITULOS={chamada:'Chamada',ranking:'Ranking',alunas:'Turma',dados:'Configurações'};
+const TITULOS={chamada:'Chamada',ranking:'Ranking',alunas:'Turma de Alunos',dados:'Configurações'};
 let viewAtual='chamada';
 
 /* ---------- navegação ---------- */
@@ -360,7 +360,7 @@ function renderChamada(){
     return `<div class="card" data-id="${esc(id)}"><div class="top"><div class="av">${esc(iniciais(a.nome))}</div><div class="who"><b>${esc(a.nome)}</b><small>${r?pontos(r)+' pontos':'sem registro'}</small></div>`+
       `<button class="sw ${pr?'on':''}" data-act="p" role="switch" aria-checked="${pr?'true':'false'}" aria-label="Presença de ${esc(a.nome)}"><span>${pr?'Presente':'Falta'}</span><i></i></button></div>`+
       `<div class="chips">${ITENS.map(([k,n])=>`<button class="chip ${r&&r[k]?'on':''}" data-act="${k}">${r&&r[k]?ic('check',14,3):''}${n}</button>`).join('')}</div></div>`;
-  }).join('')||'<div class="empty">Nenhum cadastro nesta turma ainda. Vá em <b>Turma</b> para cadastrar os nomes.</div>';
+  }).join('')||'<div class="empty">Nenhum cadastro nesta turma ainda. Vá em <b>Turma de Alunos</b> para cadastrar os nomes.</div>';
   const total=ativas().length;
   $('s-pres').textContent=np;$('s-pts').textContent=tp;$('s-aus').textContent=Math.max(0,total-np);
 }
