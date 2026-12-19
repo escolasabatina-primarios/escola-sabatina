@@ -29,7 +29,7 @@ header h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.6px}
 .seg button{flex:1;min-height:42px;border:0;border-radius:12px;background:transparent;color:var(--mute);font-weight:700;font-size:15px}
 .seg button.on{background:var(--card);color:var(--pri);box-shadow:0 1px 6px rgba(20,20,40,.12)}
 body.sem-seg .seg{display:none}
-body:not(.rk) .seg button[data-t="G"]{display:none}
+body:not(.vrk) .seg button[data-t="G"]{display:none}
 main{max-width:760px;margin:0 auto;padding:14px 20px 0}
 .view{display:none}.view.on{display:block}
 .card{background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:14px;margin-bottom:12px}
@@ -297,7 +297,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+viewAtual));
   $('ttl').textContent=TITULOS[viewAtual];
   document.body.classList.toggle('sem-seg',viewAtual==='dados');
-  document.body.classList.toggle('rk',viewAtual==='ranking');
+  document.body.classList.toggle('vrk',viewAtual==='ranking');
   marcaTurma();
   renderTudo();scrollTo(0,0);
 });
