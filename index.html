@@ -109,7 +109,18 @@ td.z{color:var(--mute)}
 .list{padding:2px 16px}
 .row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);min-height:56px}
 .row:last-child{border-bottom:0}
-.row .nome{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.row .nome{flex:1;min-width:0;font-weight:600}
+.row .nome span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .nome small{display:block;color:var(--mute);font-size:12.5px;font-weight:500}
+.row.edit{flex-wrap:wrap}
+.row.edit input[type=text]{flex:1 1 100%}
+.row input[type=date],.field input[type=date]{min-width:0;font-size:16px;font-family:inherit}
+.row input[type=date]{flex:1;height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card)}
+.flab{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:2px 2px 6px}
+.newbox .btn{width:100%}
+.aniv .cap{margin-bottom:2px}
+.aniv .rk{padding:9px 0}
+.aniv .note{margin:6px 0 0}
 .row.off .nome{color:var(--mute);text-decoration:line-through}
 .row-btn{border:0;background:transparent;color:var(--mute);width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
 .row input[type=text]{flex:1;min-width:0;height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px}
@@ -129,10 +140,10 @@ td.z{color:var(--mute)}
 .opt span{flex:1}.opt svg:first-child{color:var(--pri)}.opt svg:last-child{color:var(--mute)}
 .opt.red,.opt.red svg:first-child{color:var(--warn)}
 pre{white-space:pre-wrap;background:var(--soft);padding:10px;border-radius:10px;font-size:12px}
-nav{position:fixed;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));max-width:728px;margin:0 auto;height:64px;border-radius:32px;background:var(--card);box-shadow:0 8px 28px rgba(20,20,40,.18);display:flex;align-items:center;padding:8px;gap:4px;z-index:6}
+nav{position:fixed;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));max-width:728px;margin:0 auto;height:64px;border-radius:32px;background:var(--card);box-shadow:0 8px 28px rgba(20,20,40,.18);display:flex;align-items:center;padding:8px;gap:2px;z-index:6}
 nav button{flex:1;height:48px;border:0;border-radius:24px;background:transparent;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:6px;padding:0;min-width:0}
-nav button em{display:none;font-style:normal;font-size:13px;font-weight:700;white-space:nowrap}
-nav button.on{flex:1.9;background:var(--soft);color:var(--pri)}
+nav button em{display:none;font-style:normal;font-size:12.5px;font-weight:700;white-space:nowrap}
+nav button.on{flex:2.8;background:var(--soft);color:var(--pri)}
 nav button.on em{display:inline}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;padding:12px 16px;border-radius:14px;display:none;z-index:9;justify-content:space-between;align-items:center;max-width:520px;margin:auto;font-size:15px}
 .toast.on{display:flex}
@@ -198,14 +209,26 @@ nav button.on em{display:inline}
     <div class="wrap" id="matriz"></div>
   </section>
 
+  <section id="v-aniv" class="view">
+    <div class="per" id="avper"><button data-m="S">Semana</button><button data-m="M">Mês</button></div>
+    <div class="anob"><button id="avprev" aria-label="Anterior"><span data-ic="left" data-s="22"></span></button><div><small id="avsub"></small><b id="avlab" style="font-size:24px"></b></div><button id="avnext" aria-label="Próximo"><span data-ic="right" data-s="22"></span></button></div>
+    <div id="avlista"></div>
+    <p class="note" id="avnota"></p>
+  </section>
+
   <section id="v-alunas" class="view">
     <div id="t-vazio"></div>
     <div id="t-corpo">
-      <div class="addbar"><div class="field"><span data-ic="plus" data-s="20"></span><input type="text" id="novo" placeholder="Nome do novo aluno"></div><button class="btn" id="add" aria-label="Adicionar"><span data-ic="check" data-s="22"></span></button></div>
+      <div class="card newbox">
+        <div class="field"><span data-ic="plus" data-s="20"></span><input type="text" id="novo" placeholder="Nome do novo aluno"></div>
+        <label class="flab" for="nasc">Data de nascimento</label>
+        <div class="field"><span data-ic="cal" data-s="20"></span><input type="date" id="nasc" min="2000-01-01"></div>
+        <button class="btn" id="add"><span data-ic="check" data-s="22"></span>Cadastrar aluno</button>
+      </div>
       <button class="link" id="lote-bt"><span data-ic="users" data-s="18"></span>Cadastrar vários de uma vez</button>
       <div class="lote" id="lote-box">
-        <p class="note">Um nome por linha. Os nomes entram na turma selecionada (<b id="lote-turma"></b>). Nomes já cadastrados são ignorados.</p>
-        <textarea id="lote" rows="6" placeholder="Maria da Silva&#10;João Souza"></textarea>
+        <p class="note">Um aluno por linha, com a data de nascimento depois de ponto e vírgula (dia/mês/ano). A data é opcional. Os nomes entram na turma selecionada (<b id="lote-turma"></b>). Quem já está cadastrado não é duplicado: se vier com data, a data é preenchida ou atualizada.</p>
+        <textarea id="lote" rows="6" placeholder="Maria da Silva; 25/12/2015&#10;João Souza; 03/04/2016"></textarea>
         <div style="margin-top:8px"><button class="btn" id="lote-ok">Cadastrar lista</button></div>
       </div>
       <div class="cnt" id="t-cnt"></div>
@@ -230,6 +253,7 @@ nav button.on em{display:inline}
 <nav>
   <button data-v="chamada" class="on" aria-label="Chamada"><span data-ic="clip"></span><em>Chamada</em></button>
   <button data-v="ranking" aria-label="Ranking"><span data-ic="trophy"></span><em>Ranking</em></button>
+  <button data-v="aniv" aria-label="Aniversários"><span data-ic="gift"></span><em>Aniversários</em></button>
   <button data-v="alunas" aria-label="Alunos"><span data-ic="users"></span><em>Alunos</em></button>
   <button data-v="dados" aria-label="Configurações"><span data-ic="sliders"></span><em>Configurações</em></button>
 </nav>
@@ -254,6 +278,7 @@ pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'
 out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
 down:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
 x:'<path d="M18 6 6 18M6 6l12 12"/>',
+gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
 undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>'};
 const ic=(n,s=22,w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 function icones(raiz){(raiz||document).querySelectorAll('[data-ic]').forEach(e=>{e.innerHTML=ic(e.dataset.ic,+e.dataset.s||22);if(!e.classList.contains('av'))e.style.display='inline-flex'})}
@@ -279,6 +304,17 @@ const iniciais=n=>n.trim().split(/\s+/).slice(0,2).map(p=>p[0]).join('').toUpper
 function ultimoSabado(){const d=new Date();d.setDate(d.getDate()-((d.getDay()+1)%7));return isoD(d)}
 const ANO=new Date().getFullYear();
 const SABADOS=(()=>{const l=[];const d=new Date(ANO-1,0,1);while(d.getDay()!==6)d.setDate(d.getDate()+1);while(d.getFullYear()<=ANO+1){l.push(isoD(d));d.setDate(d.getDate()+7)}return l})();
+const fmtBR=iso=>iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4);
+const DIAS_CURTO=['dom','seg','ter','qua','qui','sex','sáb'];
+const bissexto=y=>y%4===0&&(y%100!==0||y%400===0);
+function lerData(s){
+  s=String(s||'').trim();let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2}|\d{4})$/),y,mo,d;
+  if(m){d=+m[1];mo=+m[2];y=+m[3];if(y<100)y+=2000}
+  else{m=s.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return '';y=+m[1];mo=+m[2];d=+m[3]}
+  const t=new Date(y,mo-1,d);
+  if(t.getFullYear()!==y||t.getMonth()!==mo-1||t.getDate()!==d)return '';
+  return y+'-'+pad(mo)+'-'+pad(d);
+}
 const rotuloData=iso=>{const d=parse(iso);return d.getDate()+' de '+MESES[d.getMonth()]+(d.getFullYear()!==ANO?' de '+d.getFullYear():'')};
 
 const lsg=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
@@ -287,7 +323,7 @@ const NT={F:'Meninas',M:'Meninos'};
 let db=null,alunas={},pres={},data=ultimoSabado(),carregou={a:false,p:false},ultimoDesfazer=null;
 let tri=Math.floor(new Date().getMonth()/3)+1,anoR=ANO;
 let rkEsc=turma||'G'; /* escopo do ranking: F, M ou G (geral) */
-const TITULOS={chamada:'Chamada',ranking:'Ranking',alunas:'Alunos',dados:'Configurações'};
+const TITULOS={chamada:'Chamada',ranking:'Ranking',aniv:'Aniversários',alunas:'Alunos',dados:'Configurações'};
 let viewAtual='chamada';
 
 /* ---------- navegação ---------- */
@@ -296,7 +332,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+viewAtual));
   $('ttl').textContent=TITULOS[viewAtual];
-  document.body.classList.toggle('sem-seg',viewAtual==='dados');
+  document.body.classList.toggle('sem-seg',viewAtual==='dados'||viewAtual==='aniv');
   document.body.classList.toggle('vrk',viewAtual==='ranking');
   marcaTurma();
   renderTudo();scrollTo(0,0);
@@ -342,6 +378,46 @@ function ligaEscolha(el){el.querySelectorAll('[data-pick]').forEach(b=>b.onclick
 
 /* ---------- chamada ---------- */
 function ativas(){return Object.entries(alunas).filter(([,a])=>a.turma===turma&&a.ativa!==false).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,'pt-BR'))}
+/* ---------- aniversários (aba própria) ---------- */
+function proxSabado(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+((6-d.getDay()+7)%7));return d}
+let avModo='S',avSab=proxSabado(),avMes=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+function diasDoPeriodo(){
+  if(avModo==='S')return Array.from({length:7},(_,i)=>{const d=new Date(avSab);d.setDate(avSab.getDate()-6+i);return d});
+  const n=new Date(avMes.getFullYear(),avMes.getMonth()+1,0).getDate();
+  return Array.from({length:n},(_,i)=>new Date(avMes.getFullYear(),avMes.getMonth(),i+1));
+}
+function aniversariantes(dias){
+  const out=[];
+  Object.values(alunas).filter(a=>a.ativa!==false&&a.nasc).forEach(a=>{
+    const y=+a.nasc.slice(0,4),m=+a.nasc.slice(5,7),dd=+a.nasc.slice(8,10);
+    const d=dias.find(x=>x.getMonth()+1===m&&(x.getDate()===dd||(m===2&&dd===29&&x.getDate()===28&&!bissexto(x.getFullYear()))));
+    if(d)out.push({nome:a.nome,turma:a.turma,d,idade:d.getFullYear()-y});
+  });
+  return out.sort((a,b)=>a.d-b.d||a.nome.localeCompare(b.nome,'pt-BR'));
+}
+$('avper').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;avModo=b.dataset.m;if(avModo==='M')avMes=new Date(avSab.getFullYear(),avSab.getMonth(),1);else avSab=proxSabado();renderAniv()};
+$('avprev').onclick=()=>{if(avModo==='S')avSab=new Date(avSab.getFullYear(),avSab.getMonth(),avSab.getDate()-7);else avMes=new Date(avMes.getFullYear(),avMes.getMonth()-1,1);renderAniv()};
+$('avnext').onclick=()=>{if(avModo==='S')avSab=new Date(avSab.getFullYear(),avSab.getMonth(),avSab.getDate()+7);else avMes=new Date(avMes.getFullYear(),avMes.getMonth()+1,1);renderAniv()};
+function renderAniv(){
+  document.querySelectorAll('#avper button').forEach(b=>b.classList.toggle('on',b.dataset.m===avModo));
+  const dias=diasDoPeriodo(),a=dias[0],b=dias[dias.length-1];
+  if(avModo==='S'){
+    $('avsub').textContent='Semana (domingo a sábado)';
+    $('avlab').textContent=a.getMonth()===b.getMonth()?a.getDate()+' a '+pad(b.getDate())+'/'+pad(b.getMonth()+1):pad(a.getDate())+'/'+pad(a.getMonth()+1)+' a '+pad(b.getDate())+'/'+pad(b.getMonth()+1);
+  }else{$('avsub').textContent=a.getFullYear();$('avlab').textContent=MESES[a.getMonth()]}
+  const l=aniversariantes(dias),hoje=new Date();hoje.setHours(0,0,0,0);
+  const pessoas=Object.values(alunas).filter(x=>x.ativa!==false);
+  if(!l.length){
+    $('avlista').innerHTML='<div class="empty">'+(pessoas.length&&pessoas.every(x=>!x.nasc)?'Nenhum aluno tem data de nascimento ainda. Cadastre na aba <b>Alunos</b>.':'Nenhum aniversariante neste período.')+'</div>';
+  }else{
+    $('avlista').innerHTML='<div class="card rest">'+l.map(o=>{
+      const verbo=o.d<hoje?'fez':'faz';
+      const quando=o.d.getTime()===hoje.getTime()?'hoje':DIAS_CURTO[o.d.getDay()]+', '+pad(o.d.getDate())+'/'+pad(o.d.getMonth()+1);
+      return `<div class="rk"><span class="av sm">${esc(iniciais(o.nome))}</span><div class="nm"><b>${esc(o.nome)}</b><small>${quando}${o.idade>0?' · '+verbo+' '+o.idade+' ano'+(o.idade===1?'':'s'):''}${NT[o.turma]?' · '+NT[o.turma]:''}</small></div></div>`}).join('')+'</div>';
+  }
+  const sem=pessoas.filter(x=>!x.nasc).length;
+  $('avnota').textContent=sem?sem+' aluno(s) sem data de nascimento (cadastre na aba Alunos).':'';
+}
 function montaDatas(){
   $('dt').innerHTML=SABADOS.map(s=>`<option value="${s}">${rotuloData(s)}</option>`).join('');
 }
@@ -430,13 +506,16 @@ function renderGerir(){
   $('t-corpo').style.display=sem?'none':'';
   if(sem)return;
   const l=Object.entries(alunas).filter(([,a])=>a.turma===turma).sort((a,b)=>(b[1].ativa!==false)-(a[1].ativa!==false)||a[1].nome.localeCompare(b[1].nome,'pt-BR'));
-  $('t-cnt').textContent=contaTurma(turma)+' ALUNOS ATIVOS';
-  $('gerir').innerHTML=l.map(([id,a])=>`<div class="row ${a.ativa===false?'off':''}" data-id="${esc(id)}"><span class="av sm">${esc(iniciais(a.nome))}</span><span class="nome">${esc(a.nome)}</span><button class="row-btn" data-g="ren" aria-label="Renomear ${esc(a.nome)}">${ic('pen',20)}</button><button class="row-btn" data-g="at" aria-label="${a.ativa===false?'Reativar':'Desativar'} ${esc(a.nome)}">${ic(a.ativa===false?'undo':'x',20)}</button></div>`).join('')||'<div class="empty">Nenhum cadastro nesta turma.</div>';
+  const semN=l.filter(([,a])=>a.ativa!==false&&!a.nasc).length;
+  $('t-cnt').textContent=contaTurma(turma)+' ALUNOS ATIVOS'+(semN?' · '+semN+' SEM DATA DE NASC.':'');
+  $('gerir').innerHTML=l.map(([id,a])=>`<div class="row ${a.ativa===false?'off':''}" data-id="${esc(id)}"><span class="av sm">${esc(iniciais(a.nome))}</span><div class="nome"><span>${esc(a.nome)}</span><small>${a.nasc?'Nascimento: '+fmtBR(a.nasc):'Sem data de nascimento'}</small></div><button class="row-btn" data-g="ren" aria-label="Renomear ${esc(a.nome)}">${ic('pen',20)}</button><button class="row-btn" data-g="at" aria-label="${a.ativa===false?'Reativar':'Desativar'} ${esc(a.nome)}">${ic(a.ativa===false?'undo':'x',20)}</button></div>`).join('')||'<div class="empty">Nenhum cadastro nesta turma.</div>';
 }
 $('add').onclick=async()=>{
   const n=nomeBonito($('novo').value);if(!n)return;if(!turma){toast('Escolha primeiro a turma');return}const id=turma.toLowerCase()+'-'+slug(n);
   if(alunas[id]){toast('Esse aluno já está cadastrado');return}
-  $('novo').value='';await setAluna(id,{nome:n,ativa:true,turma});toast(n+' cadastrado')
+  const nasc=$('nasc').value;
+  if(nasc&&(!lerData(nasc)||nasc>isoD(new Date()))){toast('Confira a data de nascimento');return}
+  $('novo').value='';$('nasc').value='';await setAluna(id,{nome:n,ativa:true,turma,...(nasc?{nasc}:{})});toast(n+' cadastrado'+(nasc?'':' (sem data de nascimento)'))
 };
 $('novo').onkeydown=e=>{if(e.key==='Enter')$('add').onclick()};
 $('lote-bt').onclick=()=>$('lote-box').classList.toggle('on');
@@ -445,18 +524,29 @@ $('gerir').onclick=async e=>{
   try{
     if(b.dataset.g==='at')await setAluna(id,{...a,ativa:a.ativa===false});
     else{
-      const row=b.closest('.row');row.innerHTML=`<input type="text" value="${esc(a.nome)}" id="ren-in"><button class="btn sm" id="ren-ok">Salvar</button>`;
+      const row=b.closest('.row');row.classList.add('edit');row.innerHTML=`<input type="text" value="${esc(a.nome)}" id="ren-in" aria-label="Nome"><input type="date" id="ren-nasc" min="2000-01-01" value="${esc(a.nasc||'')}" aria-label="Data de nascimento"><button class="btn sm" id="ren-ok">Salvar</button>`;
       $('ren-in').focus();
-      $('ren-ok').onclick=async()=>{const n=nomeBonito($('ren-in').value);if(n)await setAluna(id,{...a,nome:n})};
+      $('ren-ok').onclick=async()=>{const n=nomeBonito($('ren-in').value);if(!n)return;const nasc=$('ren-nasc').value;if(nasc&&nasc>isoD(new Date())){toast('Confira a data de nascimento');return}await setAluna(id,{...a,nome:n,nasc})};
     }
   }catch(err){toast('Erro ao salvar')}
 };
 $('lote-ok').onclick=async()=>{
   if(!turma){toast('Escolha primeiro a turma');return}
-  const nomes=[...new Set($('lote').value.split('\n').map(nomeBonito).filter(Boolean))];
-  const ops=nomes.map(n=>({n,id:turma.toLowerCase()+'-'+slug(n)})).filter(x=>!alunas[x.id]).map(x=>({k:'a',id:x.id,d:{nome:x.n,ativa:true,turma}}));
-  if(!ops.length){toast('Nenhum nome novo para cadastrar');return}
-  try{await enviar(ops);$('lote').value='';toast(ops.length+' cadastrado(s) em '+NT[turma])}catch(e){falha(e)}
+  const vistos=new Set(),itens=[];let ruins=0;
+  $('lote').value.split('\n').forEach(l=>{
+    const [n,dt]=l.split(/[;\t]/),nome=nomeBonito(n||'');if(!nome)return;
+    const id=turma.toLowerCase()+'-'+slug(nome);if(vistos.has(id))return;vistos.add(id);
+    const tem=!!(dt&&dt.trim()),nasc=tem?lerData(dt):'';if(tem&&!nasc)ruins++;
+    itens.push({nome,id,nasc});
+  });
+  const ops=[];let novos=0,atual=0;
+  itens.forEach(x=>{const ex=alunas[x.id];
+    if(!ex){ops.push({k:'a',id:x.id,d:{nome:x.nome,ativa:true,turma,...(x.nasc?{nasc:x.nasc}:{})}});novos++}
+    else if(x.nasc&&ex.nasc!==x.nasc){ops.push({k:'a',id:x.id,d:{...ex,nasc:x.nasc}});atual++}
+  });
+  const av=ruins?' · '+ruins+' data(s) inválida(s) ignorada(s)':'';
+  if(!ops.length){toast('Nada novo para cadastrar'+av);return}
+  try{await enviar(ops);$('lote').value='';toast([novos?novos+' cadastrado(s) em '+NT[turma]:'',atual?atual+' data(s) de nascimento salva(s)':''].filter(Boolean).join(' · ')+av)}catch(e){falha(e)}
 };
 
 /* ---------- configurações ---------- */
@@ -487,20 +577,21 @@ function marcaTurma(){
   $('lote-turma').textContent=NT[turma]||'nenhuma';
 }
 function escolheTurma(t){turma=t;rkEsc=t;try{localStorage.setItem('es_turma',turma)}catch(e){};marcaTurma();if(db)renderTudo();else renderChamada()}
-document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{if(b.dataset.t==='G'){rkEsc='G';marcaTurma();renderRanking()}else escolheTurma(b.dataset.t)});
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{if(b.dataset.t==='G'){rkEsc='G';marcaTurma();renderTudo()}else escolheTurma(b.dataset.t)});
 marcaTurma();
 
 /* ---------- ciclo ---------- */
 function renderTudo(){
   renderChamada();
   if(viewAtual==='ranking')renderRanking();
+  if(viewAtual==='aniv')renderAniv();
   if(viewAtual==='alunas'&&!document.getElementById('ren-in'))renderGerir();
 }
 function aviso(msg){$('escolha').innerHTML=`<div class="empty">${msg}</div>`;$('corpo').style.display='none'}
 let assinou=false;
 function assina(){
   if(assinou)return;assinou=true;db=true;
-  fs.collection('alunas').onSnapshot(q=>{const a={};q.forEach(d=>{const x=d.data();a[d.id]={nome:x.nome,ativa:x.ativa!==false,turma:x.turma||'F'}});alunas=a;carregou.a=true;renderTudo()},e=>falha(e));
+  fs.collection('alunas').onSnapshot(q=>{const a={};q.forEach(d=>{const x=d.data();a[d.id]={nome:x.nome,ativa:x.ativa!==false,turma:x.turma||'F',nasc:x.nasc||''}});alunas=a;carregou.a=true;renderTudo()},e=>falha(e));
   fs.doc('config/pontuacao').onSnapshot(d=>{PESO={...PADRAO,...(d.exists?d.data():{})};rascunho={...PESO};renderRegras();renderTudo()},e=>falha(e));
   fs.collection('presencas').onSnapshot(q=>{const p={};q.forEach(d=>p[d.id]=d.data());pres=p;carregou.p=true;renderTudo()},e=>falha(e));
 }
